@@ -74,7 +74,7 @@ function autoImportConfig(path: string | false | undefined): TypedFlatConfigItem
 export default function cosmos(options: CosmosOptions = {}, ...overrides: TypedFlatConfigItem[]): ReturnType<typeof antfu> {
   const { vue = true, typescript = true, stylistic, singleWordComponents = [], autoImports, ignores = [], ...shared } = options
   const braceStyle = stylistic?.braceStyle ?? '1tbs'
-  return antfu({
+  const config = antfu({
     typescript,
     vue,
     ignores: ['**/playwright-report/**', '**/test-results/**', '**/auto-imports.d.ts', '**/components.d.ts', ...ignores],
@@ -175,4 +175,20 @@ export default function cosmos(options: CosmosOptions = {}, ...overrides: TypedF
         rules: { ...VUE_RULES, 'vue/multi-word-component-names': ['error', { ignores: singleWordComponents }] },
       }
     : {}, autoImportConfig(autoImports), ...overrides)
+
+  if (typeof shared.formatters === 'object' && shared.formatters.prettierOptions?.singleQuote !== undefined) return config
+
+  return config.onResolved(configs => configs.map((item) => {
+    if (!item.name || !/^antfu\/formatter\/(?:css|scss|less)$/.test(item.name)) return item
+    const rule = item.rules?.['format/prettier']
+    if (!Array.isArray(rule) || !rule[1]) return item
+    const [severity, prettierOptions] = rule
+    return {
+      ...item,
+      rules: {
+        ...item.rules,
+        'format/prettier': [severity, { ...prettierOptions, singleQuote: false }],
+      },
+    }
+  }))
 }

@@ -44,7 +44,7 @@ import stylelint from '@cosmoscatts/lint-config/stylelint'
 export default stylelint()
 ```
 
-The default preset enables Vue and TypeScript. Pass `{ vue: false, typescript: false }` for plain JS. Enable UnoCSS with `{ unocss: true }` or Vitest with `{ test: true }`. Additional flat configs after the first argument can override individual rules. ESLint formats CSS, SCSS, Less, Vue styles, HTML and Markdown, and applies rules for JSON, YAML and TOML. Stylelint adds checks, ignores common build outputs (`dist`, `build`, `coverage`, `playwright-report`), sorts related declarations in CSS, SCSS, Less and Vue style blocks, and accepts optional overrides via `stylelint({ rules, ignoreFiles })`. Keep side-effect imports in their intended order.
+The default preset enables Vue and TypeScript. Pass `{ vue: false, typescript: false }` for plain JS. Enable UnoCSS with `{ unocss: true }` or Vitest with `{ test: true }`. Additional flat configs after the first argument can override individual rules. ESLint formats CSS, SCSS, Less, Vue styles, HTML and Markdown, and applies rules for JSON, YAML and TOML. Stylelint adds checks, ignores common build outputs (`dist`, `build`, `coverage`, `playwright-report`), sorts related declarations in CSS, SCSS, Less and Vue style blocks, and accepts optional overrides via `stylelint({ rules, ignoreFiles })`. CSS, PostCSS, SCSS, Less and Vue style blocks use double quotes by default. Keep side-effect imports in their intended order.
 
 ## Development
 

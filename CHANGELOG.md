@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 · 2026-12-15
+
+- Default to double quotes in CSS, PostCSS, SCSS, Less and Vue style blocks.
+
 ## 0.1.1 · 2026-12-15
 
 - Grouped path-alias imports (`~/`, `@/`) ahead of relative imports (`../`, `./`).

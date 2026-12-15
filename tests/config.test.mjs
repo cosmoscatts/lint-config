@@ -37,6 +37,35 @@ it('Vue 脚本、模板和样式可以一起修复', async () => {
   assert.equal(await format('CardView.vue', output), output)
 })
 
+it('独立样式和 Vue 样式统一使用双引号', async () => {
+  const css = `[data-theme='dark']::before { content: 'dark'; }\n`
+  for (const ext of ['css', 'postcss', 'scss', 'less']) {
+    const file = 'theme.' + ext
+    const output = await format(file, css)
+    assert.ok(output.includes('[data-theme="dark"]'))
+    assert.ok(output.includes('content: "dark";'))
+    assert.equal(await format(file, output), output)
+  }
+
+  for (const lang of ['', ' lang="scss"', ' lang="less"']) {
+    const source = `<script setup lang="ts">defineOptions({ name: "ThemeView" })</script>\n<template><div data-theme="dark" /></template>\n<style${lang}>\n${css}</style>\n`
+    const output = await format('ThemeView.vue', source)
+    assert.ok(output.includes('defineOptions({ name: \'ThemeView\' })'))
+    assert.ok(output.includes('<div data-theme="dark"'))
+    assert.ok(output.includes('[data-theme="dark"]'))
+    assert.ok(output.includes('content: "dark";'))
+    assert.equal(await format('ThemeView.vue', output), output)
+  }
+})
+
+it('支持显式覆盖引号和禁用格式化', async () => {
+  const css = '.card::before {\n  content: \'ok\';\n}\n'
+  const custom = engine({ formatters: { css: true, prettierOptions: { singleQuote: true } } })
+  assert.equal(await format('theme.css', css, custom), css)
+  const disabled = await engine({ formatters: false })
+  assert.equal(await disabled.calculateConfigForFile('theme.css'), undefined)
+})
+
 it('路径别名排在相对导入之前，保留样式副作用顺序，单独分组 Vue 组件', async () => {
   const input = [
     'import Card from \'./Card.vue\'',

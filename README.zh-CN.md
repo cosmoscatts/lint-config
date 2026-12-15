@@ -48,7 +48,7 @@ export default stylelint()
 
 默认启用 Vue 和 TypeScript。纯 JS 项目传入 `{ vue: false, typescript: false }`。通过 `{ unocss: true }` 开启原子类排序，通过 `{ test: true }` 开启 Vitest 规则。项目特殊规则可作为后续参数追加。手动接入时可参考本仓库的 [.vscode/settings.json](.vscode/settings.json)。
 
-ESLint 负责脚本、模板、样式、HTML 和 Markdown 格式化，以及 JSON、YAML、TOML 规则。Stylelint 检查 CSS、SCSS、Less 和 Vue 样式，默认忽略常见构建与测试产物（`dist`、`build`、`coverage`、`playwright-report`），按定位、布局、盒模型、文字、外观、交互、动画等类别整理属性，同组保持原序，并可通过 `stylelint({ rules, ignoreFiles })` 追加项目配置。
+ESLint 负责脚本、模板、样式、HTML 和 Markdown 格式化，以及 JSON、YAML、TOML 规则。Stylelint 检查 CSS、SCSS、Less 和 Vue 样式，默认忽略常见构建与测试产物（`dist`、`build`、`coverage`、`playwright-report`），按定位、布局、盒模型、文字、外观、交互、动画等类别整理属性，同组保持原序，并可通过 `stylelint({ rules, ignoreFiles })` 追加项目配置。CSS、PostCSS、SCSS、Less 和 Vue 样式块默认使用双引号。
 
 ## 开发和发布
 
