@@ -72,7 +72,11 @@ function plan(node: boolean, vue: boolean) {
   const useVue = !node && (vue || 'vue' in deps || '@vitejs/plugin-vue' in deps)
   const useTs = useVue || 'typescript' in deps || existsSync('tsconfig.json')
   const lintStyle = 'stylelint "**/*.{css,scss,less,vue}" --allow-empty-input'
-  const packages: Dict = { '@cosmoscatts/lint-config': self.version, 'eslint': '^10.0.0', 'stylelint': '^16.26.1' }
+  const packages: Dict = {
+    '@cosmoscatts/lint-config': `^${self.version}`,
+    'eslint': '^10.0.0',
+    ...node ? {} : { stylelint: '^16.26.1' },
+  }
   for (const name of Object.keys(packages)) {
     if (name in deps) delete packages[name]
   }

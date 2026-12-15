@@ -17,13 +17,43 @@ const PROPERTY_GROUPS = [
   'transition transition-property transition-duration animation animation-name animation-duration',
 ]
 
-export default function stylelint(): Config {
+const DEFAULT_IGNORE_FILES = [
+  '**/dist/**',
+  '**/build/**',
+  '**/coverage/**',
+  '**/playwright-report/**',
+  '**/.nuxt/**',
+  '**/.output/**',
+]
+
+function toArray<T>(value?: T | T[]): T[] {
+  if (!value) return []
+  return Array.isArray(value) ? value : [value]
+}
+
+export default function stylelint(overrides: Config = {}): Config {
+  const {
+    extends: extraExtends,
+    plugins: extraPlugins,
+    rules: extraRules,
+    ignoreFiles: extraIgnoreFiles,
+    overrides: extraOverrides,
+    ...rest
+  } = overrides
+
   return {
+    ...rest,
+    ignoreFiles: [
+      ...DEFAULT_IGNORE_FILES,
+      ...toArray(extraIgnoreFiles),
+    ],
     extends: [
       require.resolve('stylelint-config-standard'),
+      ...toArray(extraExtends),
     ],
     plugins: [
       require.resolve('stylelint-order'),
+      ...toArray(extraPlugins),
     ],
     rules: {
       'selector-pseudo-class-no-unknown': [
@@ -42,6 +72,7 @@ export default function stylelint(): Config {
         properties: group.split(' '),
         order: 'flexible',
       })),
+      ...extraRules,
     },
     overrides: [
       {
@@ -62,7 +93,19 @@ export default function stylelint(): Config {
       {
         files: ['**/*.vue'],
         customSyntax: require.resolve('postcss-html'),
+        rules: {
+          // Vue 单文件组件可能混用 CSS、SCSS 或 Less 样式块，放宽预处理语法的误报。
+          'at-rule-no-unknown': null,
+          'function-no-unknown': null,
+          'annotation-no-unknown': [
+            true,
+            {
+              ignoreAnnotations: ['default', 'global', 'optional'],
+            },
+          ],
+        },
       },
+      ...toArray(extraOverrides),
     ],
   }
 }

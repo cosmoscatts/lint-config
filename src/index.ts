@@ -56,7 +56,7 @@ export interface CosmosOptions extends Pick<OptionsConfig, 'formatters' | 'unocs
 function autoImportConfig(path: string | false | undefined): TypedFlatConfigItem {
   if (path === false) return {}
   const file = path ?? ['src/auto-imports.d.ts', 'auto-imports.d.ts'].find(item => existsSync(item))
-  if (!file) return {}
+  if (!file || !existsSync(file)) return {}
   const declarations = readFileSync(file, 'utf8')
   const globals: Record<string, 'readonly'> = {}
   for (const match of declarations.matchAll(/^[ \t]*const[ \t]+([\w$]+)\s*:/gm)) {
@@ -137,8 +137,8 @@ export default function cosmos(options: CosmosOptions = {}, ...overrides: TypedF
           ],
           groups: [
             ['builtin', 'external'],
+            'internal',
             [
-              'internal',
               'parent',
               'sibling',
               'index',

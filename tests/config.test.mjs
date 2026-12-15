@@ -37,10 +37,18 @@ it('Vue 脚本、模板和样式可以一起修复', async () => {
   assert.equal(await format('CardView.vue', output), output)
 })
 
-it('保留样式副作用导入顺序，单独分组 Vue 组件', async () => {
-  const input = 'import Card from \'./Card.vue\'\nimport { ref } from \'vue\'\nimport \'./z.css\'\nimport \'./a.css\'\nexport const card = ref(Card)\n'
+it('路径别名排在相对导入之前，保留样式副作用顺序，单独分组 Vue 组件', async () => {
+  const input = [
+    'import Card from \'./Card.vue\'',
+    'import { local } from \'./local\'',
+    'import { config } from \'~/config\'',
+    'import { ref } from \'vue\'',
+    'import \'./z.css\'',
+    'import \'./a.css\'',
+    'export const card = ref([Card, local, config])',
+  ].join('\n') + '\n'
   const output = await format('imports.ts', input)
-  assert.ok(output.includes('from \'vue\'\n\nimport Card'))
+  assert.ok(output.includes('from \'vue\'\n\nimport { config } from \'~/config\'\n\nimport { local } from \'./local\'\n\nimport Card from \'./Card.vue\''))
   assert.ok(output.includes('import \'./z.css\'\nimport \'./a.css\''))
 })
 
@@ -81,4 +89,55 @@ it('读取全局声明但仍检查未声明的名字，保留页面名例外', a
   const [result] = await eslint.lintText(input, { filePath: 'Dashboard.vue' })
   assert.deepEqual(result.messages.map(message => message.ruleId), ['no-undef'])
   assert.match(result.messages[0].message, /missingStore/)
+})
+
+it('显式指定尚未生成的 autoImports 声明文件时不报错', async () => {
+  const eslint = await engine({ autoImports: 'tests/not-generated-yet.d.ts' })
+  const output = await format('demo.ts', 'export const ok = 1;\n', eslint)
+  assert.equal(output, 'export const ok = 1\n')
+})
+
+it('Vue 样式块支持 SCSS 与 Less 语法，默认忽略构建产物并支持扩展配置', async () => {
+  const vueScss = [
+    '<script setup lang="ts">defineOptions({ name: \'ScssCard\' })</script>',
+    '<template><div class="card" /></template>',
+    '<style lang="scss" scoped>',
+    '$accent: red !default;',
+    '@mixin box { display: flex; }',
+    '.card { @include box; color: $accent; position: relative; }',
+    '</style>',
+  ].join('\n')
+  const vueLess = [
+    '<script setup lang="ts">defineOptions({ name: \'LessCard\' })</script>',
+    '<template><div class="card" /></template>',
+    '<style lang="less" scoped>',
+    '@accent: red;',
+    '.card { color: @accent; display: flex; }',
+    '</style>',
+  ].join('\n')
+
+  for (const [name, sample] of [['ScssCard.vue', vueScss], ['LessCard.vue', vueLess]]) {
+    const code = await format(name, sample)
+    const first = await stylelint.lint({ code, codeFilename: name, config: config(), fix: true })
+    assert.equal(first.errored, false, first.report)
+    const second = await stylelint.lint({ code: first.code, codeFilename: name, config: config(), fix: true })
+    assert.equal(second.errored, false, second.report)
+    assert.equal(second.code, first.code)
+  }
+
+  const ignoredDist = await stylelint.lint({
+    code: '.a{color:red;display:flex}',
+    codeFilename: 'dist/assets/app.css',
+    config: config(),
+  })
+  assert.equal(ignoredDist.errored, false)
+  assert.equal(ignoredDist.results[0].ignored, true)
+
+  const custom = config({
+    ignoreFiles: ['legacy/**'],
+    rules: { 'color-named': 'never' },
+  })
+  assert.ok(custom.ignoreFiles.includes('**/dist/**'))
+  assert.ok(custom.ignoreFiles.includes('legacy/**'))
+  assert.equal(custom.rules['color-named'], 'never')
 })

@@ -36,7 +36,10 @@ it('预览不写入，初始化保留注释、脚本和历史设置，支持重�
   assert.equal(first.status, 0, first.stderr)
   assert.match(read('eslint.config.mjs'), /vue: true, typescript: true, unocss: true/)
   assert.ok(!existsSync(file('stylelint.config.mjs')))
-  assert.equal(JSON.parse(read('package.json')).scripts.lint, 'custom')
+  const manifest = JSON.parse(read('package.json'))
+  assert.equal(manifest.scripts.lint, 'custom')
+  assert.match(manifest.devDependencies['@cosmoscatts/lint-config'], /^\^/)
+  assert.ok(manifest.devDependencies.stylelint)
   const settings = read('.vscode/settings.json')
   assert.match(settings, /keep/)
   assert.ok(parse(settings)['eslint.validate'].includes('css'))
@@ -45,11 +48,15 @@ it('预览不写入，初始化保留注释、脚本和历史设置，支持重�
   assert.equal(read('.vscode/settings.json'), settings)
 })
 
-it('Node 模式支持纯 JS，不生成样式配置', (t) => {
+it('Node 模式支持纯 JS，不生成样式配置且不写入 stylelint 依赖', (t) => {
   const { read, file, run } = fixture(t)
   assert.equal(run('--node').status, 0)
   assert.match(read('eslint.config.mjs'), /vue: false, typescript: false/)
   assert.ok(!existsSync(file('stylelint.config.mjs')))
+  const manifest = JSON.parse(read('package.json'))
+  assert.match(manifest.devDependencies['@cosmoscatts/lint-config'], /^\^/)
+  assert.ok(manifest.devDependencies.eslint)
+  assert.equal(manifest.devDependencies.stylelint, undefined)
 })
 
 it('无法解析已有配置时不写入部分文件', (t) => {
